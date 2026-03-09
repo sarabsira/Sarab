@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remedial Upload Portal — Carpet & Curtains NZ</title>
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:   #1a4b6e;
+      --primary-d: #123550;
+      --accent:    #e07b39;
+      --accent-d:  #c4622a;
+      --success:   #2d8a5e;
+      --danger:    #c0392b;
+      --warn:      #d4860a;
+      --bg:        #f2f4f7;
+      --card:      #ffffff;
+      --border:    #dde1e8;
+      --text:      #1e2530;
+      --muted:     #6b7280;
+      --radius:    10px;
+      --shadow:    0 2px 12px rgba(0,0,0,.09);
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Topbar ────────────────────────────────────────────────────── */
+    header {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 62px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .logo svg { opacity: .9; }
+    .logo span.sub { font-weight: 400; font-size: .8rem; opacity: .75; margin-left: .2rem; }
+    .header-right { display: flex; align-items: center; gap: 1rem; font-size: .85rem; }
+    .header-right .badge {
+      background: var(--accent);
+      border-radius: 99px;
+      padding: .2rem .7rem;
+      font-weight: 600;
+      font-size: .75rem;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────── */
+    .shell { display: flex; min-height: calc(100vh - 62px); }
+
+    /* ── Sidebar ───────────────────────────────────────────────────── */
+    aside {
+      width: 220px;
+      min-width: 220px;
+      background: var(--primary-d);
+      color: #d0dce8;
+      display: flex;
+      flex-direction: column;
+      padding: 1.2rem 0;
+    }
+    .nav-section { padding: .4rem 1.2rem .2rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; opacity: .5; margin-top: .8rem; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .65rem 1.4rem;
+      cursor: pointer;
+      font-size: .9rem;
+      border-left: 3px solid transparent;
+      transition: all .15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-item.active { background: rgba(255,255,255,.12); color: #fff; border-left-color: var(--accent); font-weight: 600; }
+    .nav-item svg { opacity: .75; flex-shrink: 0; }
+    .nav-item.active svg { opacity: 1; }
+
+    /* ── Main ──────────────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      padding: 1.8rem 2rem;
+      overflow-y: auto;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: .3rem; }
+    h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+    .page-sub { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+
+    /* ── Stats Row ─────────────────────────────────────────────────── */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 1rem; margin-bottom: 1.8rem; }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.3rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card.orange { border-left-color: var(--accent); }
+    .stat-card.green  { border-left-color: var(--success); }
+    .stat-card.warn   { border-left-color: var(--warn); }
+    .stat-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; }
+    .stat-value { font-size: 1.9rem; font-weight: 800; color: var(--primary); }
+    .stat-card.orange .stat-value { color: var(--accent-d); }
+    .stat-card.green  .stat-value { color: var(--success); }
+    .stat-card.warn   .stat-value { color: var(--warn); }
+
+    /* ── Card / Panel ──────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.4rem;
+    }
+
+    /* ── Form ──────────────────────────────────────────────────────── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.4rem; }
+    .form-grid .span2 { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: .3rem; }
+    label { font-size: .82rem; font-weight: 600; color: var(--text); }
+    label span.req { color: var(--accent); margin-left: 2px; }
+    input[type=text], input[type=date], input[type=email], input[type=tel],
+    select, textarea {
+      padding: .55rem .75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: .9rem;
+      color: var(--text);
+      background: #fafbfc;
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,75,110,.12);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Dropzone ──────────────────────────────────────────────────── */
+    .dropzone {
+      border: 2.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: #fafbfc;
+    }
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--primary);
+      background: rgba(26,75,110,.04);
+    }
+    .dropzone svg { color: var(--primary); opacity: .6; margin-bottom: .5rem; }
+    .dropzone p { color: var(--muted); font-size: .87rem; }
+    .dropzone p strong { color: var(--primary); }
+    .file-list { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+    .file-chip {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      background: #eef2f7;
+      border-radius: 99px;
+      padding: .25rem .75rem;
+      font-size: .78rem;
+      color: var(--primary-d);
+      font-weight: 500;
+    }
+    .file-chip button {
+      background: none; border: none; cursor: pointer;
+      color: var(--danger); font-size: .85rem; padding: 0; line-height: 1;
+    }
+
+    /* ── Buttons ───────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .6rem 1.3rem;
+      border: none;
+      border-radius: 7px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-d); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-d); }
+    .btn-ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { background: #eef2f7; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: .35rem .8rem; font-size: .8rem; }
+    .btn-row { display: flex; gap: .7rem; margin-top: 1.2rem; justify-content: flex-end; }
+
+    /* ── Status badges ─────────────────────────────────────────────── */
+    .status {
+      display: inline-block;
+      padding: .2rem .65rem;
+      border-radius: 99px;
+      font-size: .73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .status-pending  { background: #fef3cd; color: #92600a; }
+    .status-progress { background: #d0ebff; color: #1558a0; }
+    .status-complete { background: #d3f9e0; color: #1a6b42; }
+    .status-urgent   { background: #fde8e8; color: #991b1b; }
+
+    /* ── Table ─────────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+    thead { background: #f0f3f8; }
+    th { padding: .7rem 1rem; text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    td { padding: .65rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7f9fc; }
+
+    /* ── Filters bar ───────────────────────────────────────────────── */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      margin-bottom: 1.2rem;
+      align-items: center;
+    }
+    .filters input, .filters select {
+      padding: .45rem .75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: .85rem;
+      background: #fff;
+      color: var(--text);
+      min-width: 160px;
+    }
+    .filters input:focus, .filters select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* ── Toast ─────────────────────────────────────────────────────── */
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: .75rem 1.2rem;
+      border-radius: var(--radius);
+      font-size: .87rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      animation: slideIn .25s ease;
+      max-width: 340px;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error   { background: var(--danger); }
+    .toast.warn    { background: var(--warn); }
+    @keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
+
+    /* ── Modal ─────────────────────────────────────────────────────── */
+    .modal-bg {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 560px;
+      width: 95%;
+      box-shadow: 0 8px 40px rgba(0,0,0,.25);
+      animation: popIn .2s ease;
+    }
+    @keyframes popIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.2rem; display: flex; align-items: center; gap: .5rem; }
+    .modal-title svg { color: var(--primary); }
+    .modal-close { float: right; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); margin-top: -2px; }
+
+    /* ── Section divider ───────────────────────────────────────────── */
+    .section-title {
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin: 1.4rem 0 .8rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* ── Category chips ────────────────────────────────────────────── */
+    .cat-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .cat-chip {
+      padding: .35rem .9rem;
+      border-radius: 99px;
+      font-size: .82rem;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all .15s;
+      background: #fff;
+      color: var(--muted);
+    }
+    .cat-chip.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .cat-chip.carpet.selected   { border-color: #7c4dff; background: #7c4dff; }
+    .cat-chip.curtains.selected { border-color: #e07b39; background: #e07b39; }
+    .cat-chip.both.selected     { border-color: #2d8a5e; background: #2d8a5e; }
+
+    /* ── Priority indicator ────────────────────────────────────────── */
+    .priority-row { display: flex; gap: .5rem; }
+    .priority-btn {
+      flex: 1;
+      padding: .45rem;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all .15s;
+      background: #fff;
+    }
+    .priority-btn.selected.low    { border-color: var(--success); background: var(--success); color: #fff; }
+    .priority-btn.selected.medium { border-color: var(--warn);    background: var(--warn);    color: #fff; }
+    .priority-btn.selected.high   { border-color: var(--danger);  background: var(--danger);  color: #fff; }
+
+    /* ── Progress bar ──────────────────────────────────────────────── */
+    .progress-bar { height: 6px; background: #e4e7ee; border-radius: 99px; margin-top: .3rem; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; background: var(--primary); transition: width .4s; }
+
+    /* ── Activity feed ─────────────────────────────────────────────── */
+    .feed { display: flex; flex-direction: column; gap: .8rem; }
+    .feed-item { display: flex; gap: .8rem; align-items: flex-start; }
+    .feed-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); margin-top: 4px; flex-shrink: 0; }
+    .feed-dot.orange { background: var(--accent); }
+    .feed-dot.green  { background: var(--success); }
+    .feed-dot.red    { background: var(--danger); }
+    .feed-text { font-size: .85rem; line-height: 1.45; }
+    .feed-time { font-size: .75rem; color: var(--muted); }
+
+    /* ── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      aside { width: 52px; min-width: 52px; }
+      .nav-item span, .nav-section { display: none; }
+      .nav-item { justify-content: center; padding: .7rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .span2 { grid-column: 1; }
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════ HEADER ══════ -->
+<header>
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="14" width="11" height="12" rx="2" fill="#e07b39"/>
+      <rect x="15" y="8" width="11" height="18" rx="2" fill="#6ab0d4"/>
+      <rect x="2" y="2" width="24" height="10" rx="2" fill="rgba(255,255,255,.3)"/>
+      <line x1="7" y1="8" x2="7" y2="26" stroke="rgba(0,0,0,.15)" stroke-width="1"/>
+      <line x1="20" y1="8" x2="20" y2="26" stroke="rgba(0,0,0,.15)" stroke-width="1"/>
+    </svg>
+    Carpet &amp; Curtains NZ
+    <span class="sub">Remedial Portal</span>
+  </div>
+  <div class="header-right">
+    <span id="topbar-count" class="badge">0 jobs today</span>
+    <span style="opacity:.7;">🇳🇿 Nationwide</span>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- ══════════════════════════════════════════════ SIDEBAR ═════ -->
+<aside>
+  <div class="nav-section">Menu</div>
+
+  <div class="nav-item active" data-page="dashboard">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </div>
+
+  <div class="nav-item" data-page="upload">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span>Upload Remedial</span>
+  </div>
+
+  <div class="nav-item" data-page="jobs">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+    <span>All Jobs</span>
+  </div>
+
+  <div class="nav-section">Reports</div>
+
+  <div class="nav-item" data-page="regions">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span>By Region</span>
+  </div>
+
+  <div class="nav-item" data-page="team">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Team</span>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════ MAIN ════════ -->
+<main>
+
+  <!-- ─── DASHBOARD ─── -->
+  <div class="page active" id="page-dashboard">
+    <h1>Dashboard</h1>
+    <p class="page-sub">Overview of all remedial work across New Zealand.</p>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Jobs</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="stat-pending">0</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" id="stat-progress">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="stat-complete">0</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;">
+      <!-- Recent activity -->
+      <div class="card">
+        <h2>Recent Activity</h2>
+        <div class="feed" id="activity-feed">
+          <p style="color:var(--muted);font-size:.85rem;">No jobs yet. Upload your first remedial job.</p>
+        </div>
+      </div>
+
+      <!-- Category breakdown -->
+      <div class="card">
+        <h2>Category Breakdown</h2>
+        <div id="cat-breakdown">
+          <p style="color:var(--muted);font-size:.85rem;">No data yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── UPLOAD FORM ─── -->
+  <div class="page" id="page-upload">
+    <h1>Upload Remedial Job</h1>
+    <p class="page-sub">Record a new remedial work item for carpet or curtains across any NZ location.</p>
+
+    <div class="card">
+      <div class="section-title">Job Category</div>
+      <div class="cat-chips" id="cat-chips">
+        <div class="cat-chip carpet" data-val="Carpet">🟪 Carpet</div>
+        <div class="cat-chip curtains" data-val="Curtains">🟧 Curtains</div>
+        <div class="cat-chip both" data-val="Carpet & Curtains">✅ Both</div>
+      </div>
+      <input type="hidden" id="field-category" />
+
+      <div class="section-title" style="margin-top:1.4rem;">Priority</div>
+      <div class="priority-row" id="priority-row">
+        <div class="priority-btn low"    data-val="Low">Low</div>
+        <div class="priority-btn medium" data-val="Medium">Medium</div>
+        <div class="priority-btn high"   data-val="High">High ⚠️</div>
+      </div>
+      <input type="hidden" id="field-priority" />
+
+      <div class="section-title" style="margin-top:1.4rem;">Job Details</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Job Reference <span class="req">*</span></label>
+          <input type="text" id="field-ref" placeholder="e.g. REM-2025-0001" />
+        </div>
+
+        <div class="form-group">
+          <label>Date Reported <span class="req">*</span></label>
+          <input type="date" id="field-date" />
+        </div>
+
+        <div class="form-group">
+          <label>Client / Customer Name <span class="req">*</span></label>
+          <input type="text" id="field-client" placeholder="Full name or company" />
+        </div>
+
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="tel" id="field-phone" placeholder="+64 …" />
+        </div>
+
+        <div class="form-group">
+          <label>Region <span class="req">*</span></label>
+          <select id="field-region">
+            <option value="">— Select region —</option>
+            <optgroup label="North Island">
+              <option>Northland</option>
+              <option>Auckland</option>
+              <option>Waikato</option>
+              <option>Bay of Plenty</option>
+              <option>Gisborne</option>
+              <option>Hawke's Bay</option>
+              <option>Taranaki</option>
+              <option>Manawatū-Whanganui</option>
+              <option>Wellington</option>
+            </optgroup>
+            <optgroup label="South Island">
+              <option>Tasman</option>
+              <option>Nelson</option>
+              <option>Marlborough</option>
+              <option>West Coast</option>
+              <option>Canterbury</option>
+              <option>Otago</option>
+              <option>Southland</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option>Chatham Islands</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>City / Suburb</label>
+          <input type="text" id="field-city" placeholder="e.g. Christchurch CBD" />
+        </div>
+
+        <div class="form-group span2">
+          <label>Site Address <span class="req">*</span></label>
+          <input type="text" id="field-address" placeholder="Full street address" />
+        </div>
+
+        <div class="form-group">
+          <label>Assigned Technician</label>
+          <input type="text" id="field-tech" placeholder="Technician name" />
+        </div>
+
+        <div class="form-group">
+          <label>Work Order / PO Number</label>
+          <input type="text" id="field-po" placeholder="Optional" />
+        </div>
+
+        <div class="form-group">
+          <label>Remedial Type</label>
+          <select id="field-type">
+            <option value="">— Select type —</option>
+            <optgroup label="Carpet">
+              <option>Carpet Re-stretch</option>
+              <option>Carpet Patching / Repair</option>
+              <option>Seam Repair</option>
+              <option>Stain Treatment</option>
+              <option>Transition Strip Fix</option>
+              <option>Full Carpet Replace</option>
+            </optgroup>
+            <optgroup label="Curtains">
+              <option>Hem / Length Adjustment</option>
+              <option>Track / Rod Replacement</option>
+              <option>Eyelet / Hook Repair</option>
+              <option>Lining Replacement</option>
+              <option>Full Curtain Rehang</option>
+              <option>Blind Mechanism Repair</option>
+            </optgroup>
+            <optgroup label="General">
+              <option>Quality Defect – Supplier</option>
+              <option>Installation Error</option>
+              <option>Warranty Claim</option>
+              <option>Other</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select id="field-status">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+
+        <div class="form-group span2">
+          <label>Fault Description <span class="req">*</span></label>
+          <textarea id="field-desc" placeholder="Describe the fault or issue in detail…"></textarea>
+        </div>
+
+        <div class="form-group span2">
+          <label>Action Taken / Notes</label>
+          <textarea id="field-notes" placeholder="Work done, materials used, follow-up required…"></textarea>
+        </div>
+
+        <div class="form-group span2">
+          <label>Estimated Completion Date</label>
+          <input type="date" id="field-eta" />
+        </div>
+      </div>
+
+      <!-- File upload -->
+      <div class="section-title" style="margin-top:1.4rem;">Attachments</div>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">Photos, invoices, reports — any relevant files for this job.</p>
+      <div class="dropzone" id="dropzone">
+        <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p><strong>Drag &amp; drop files here</strong> or click to browse</p>
+        <p style="margin-top:.3rem;font-size:.78rem;">JPG, PNG, PDF, DOCX — up to 20 MB each</p>
+        <input type="file" id="file-input" multiple accept="image/*,.pdf,.doc,.docx" style="display:none" />
+      </div>
+      <div class="file-list" id="file-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="resetForm()">Clear Form</button>
+        <button class="btn btn-accent" onclick="submitJob()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Submit Remedial Job
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── ALL JOBS ─── -->
+  <div class="page" id="page-jobs">
+    <h1>All Jobs</h1>
+    <p class="page-sub">Browse, filter and manage all submitted remedial jobs.</p>
+
+    <div class="filters">
+      <input type="text" id="filter-search" placeholder="Search ref, client, address…" oninput="renderJobs()" />
+      <select id="filter-region" onchange="renderJobs()">
+        <option value="">All Regions</option>
+        <option>Northland</option><option>Auckland</option><option>Waikato</option>
+        <option>Bay of Plenty</option><option>Gisborne</option><option>Hawke's Bay</option>
+        <option>Taranaki</option><option>Manawatū-Whanganui</option><option>Wellington</option>
+        <option>Tasman</option><option>Nelson</option><option>Marlborough</option>
+        <option>West Coast</option><option>Canterbury</option><option>Otago</option>
+        <option>Southland</option>
+      </select>
+      <select id="filter-category" onchange="renderJobs()">
+        <option value="">All Categories</option>
+        <option>Carpet</option><option>Curtains</option><option>Carpet &amp; Curtains</option>
+      </select>
+      <select id="filter-status" onchange="renderJobs()">
+        <option value="">All Statuses</option>
+        <option>Pending</option><option>In Progress</option><option>Completed</option><option>Urgent</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear Filters</button>
+      <span style="margin-left:auto;font-size:.82rem;color:var(--muted);" id="jobs-count"></span>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="table-wrap">
+        <table id="jobs-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Client</th>
+              <th>Region</th>
+              <th>Type</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Technician</th>
+              <th>Files</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody">
+            <tr><td colspan="11" style="text-align:center;padding:2.5rem;color:var(--muted);">No jobs uploaded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── BY REGION ─── -->
+  <div class="page" id="page-regions">
+    <h1>Jobs by Region</h1>
+    <p class="page-sub">Nationwide breakdown across all NZ regions.</p>
+    <div class="card">
+      <div id="region-breakdown">
+        <p style="color:var(--muted);font-size:.85rem;">No data yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TEAM ─── -->
+  <div class="page" id="page-team">
+    <h1>Team</h1>
+    <p class="page-sub">Manage technicians and team members for this portal.</p>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <h2 style="margin:0;">Team Members</h2>
+        <button class="btn btn-primary btn-sm" onclick="openAddMember()">+ Add Member</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>Region</th><th>Email</th><th>Phone</th><th>Jobs</th><th></th></tr></thead>
+          <tbody id="team-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- ══════════════════════════════════════════════ JOB DETAIL MODAL ══ -->
+<div class="modal-bg" id="modal-detail">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    <div class="modal-title">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Job Detail
+    </div>
+    <div id="modal-detail-body"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ ADD MEMBER MODAL ══ -->
+<div class="modal-bg" id="modal-member">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-member')">✕</button>
+    <div class="modal-title">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Add Team Member
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name <span class="req">*</span></label><input type="text" id="m-name" /></div>
+      <div class="form-group"><label>Role</label><select id="m-role"><option>Technician</option><option>Supervisor</option><option>Manager</option><option>Admin</option></select></div>
+      <div class="form-group"><label>Region</label>
+        <select id="m-region">
+          <option value="">Any</option>
+          <option>Northland</option><option>Auckland</option><option>Waikato</option>
+          <option>Bay of Plenty</option><option>Hawke's Bay</option><option>Wellington</option>
+          <option>Canterbury</option><option>Otago</option><option>Southland</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="m-email" /></div>
+      <div class="form-group span2"><label>Phone</label><input type="tel" id="m-phone" placeholder="+64 …" /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-member')">Cancel</button>
+      <button class="btn btn-primary" onclick="addMember()">Add Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ TOAST ════════════ -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════ JS ══════════════ -->
+<script>
+/* ─── State ──────────────────────────────────────────────────────── */
+let jobs   = JSON.parse(localStorage.getItem('ccnz_jobs')   || '[]');
+let team   = JSON.parse(localStorage.getItem('ccnz_team')   || '[]');
+let selectedFiles = [];
+let selectedCat = '';
+let selectedPriority = '';
+
+/* ─── Navigation ─────────────────────────────────────────────────── */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+    if (item.dataset.page === 'jobs')    renderJobs();
+    if (item.dataset.page === 'regions') renderRegions();
+    if (item.dataset.page === 'team')    renderTeam();
+    if (item.dataset.page === 'dashboard') renderDashboard();
+  });
+});
+
+/* ─── Category chips ─────────────────────────────────────────────── */
+document.querySelectorAll('.cat-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedCat = chip.dataset.val;
+    document.getElementById('field-category').value = selectedCat;
+  });
+});
+
+/* ─── Priority buttons ───────────────────────────────────────────── */
+document.querySelectorAll('.priority-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPriority = btn.dataset.val;
+    document.getElementById('field-priority').value = selectedPriority;
+  });
+});
+
+/* ─── File drag & drop ───────────────────────────────────────────── */
+const dropzone  = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag-over');
+  addFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+function addFiles(fileList) {
+  Array.from(fileList).forEach(f => {
+    if (f.size > 20 * 1024 * 1024) { toast('File too large: ' + f.name, 'error'); return; }
+    if (!selectedFiles.find(x => x.name === f.name)) selectedFiles.push(f);
+  });
+  renderFileList();
+}
+
+function renderFileList() {
+  const container = document.getElementById('file-list');
+  container.innerHTML = '';
+  selectedFiles.forEach((f, i) => {
+    const ext = f.name.split('.').pop().toUpperCase();
+    const chip = document.createElement('div');
+    chip.className = 'file-chip';
+    chip.innerHTML = `<span>${ext}</span> <span>${f.name}</span> <button onclick="removeFile(${i})">✕</button>`;
+    container.appendChild(chip);
+  });
+}
+
+function removeFile(i) { selectedFiles.splice(i, 1); renderFileList(); }
+
+/* ─── Auto job ref ───────────────────────────────────────────────── */
+function genRef() {
+  const y = new Date().getFullYear();
+  const n = String(jobs.length + 1).padStart(4, '0');
+  return `REM-${y}-${n}`;
+}
+
+/* ─── Submit job ─────────────────────────────────────────────────── */
+function submitJob() {
+  const ref     = document.getElementById('field-ref').value.trim()     || genRef();
+  const date    = document.getElementById('field-date').value;
+  const client  = document.getElementById('field-client').value.trim();
+  const phone   = document.getElementById('field-phone').value.trim();
+  const region  = document.getElementById('field-region').value;
+  const city    = document.getElementById('field-city').value.trim();
+  const address = document.getElementById('field-address').value.trim();
+  const tech    = document.getElementById('field-tech').value.trim();
+  const po      = document.getElementById('field-po').value.trim();
+  const type    = document.getElementById('field-type').value;
+  const status  = document.getElementById('field-status').value;
+  const desc    = document.getElementById('field-desc').value.trim();
+  const notes   = document.getElementById('field-notes').value.trim();
+  const eta     = document.getElementById('field-eta').value;
+  const cat     = selectedCat;
+  const priority = selectedPriority || 'Medium';
+
+  if (!client)  { toast('Client name is required', 'error'); return; }
+  if (!region)  { toast('Please select a region', 'error'); return; }
+  if (!address) { toast('Site address is required', 'error'); return; }
+  if (!desc)    { toast('Fault description is required', 'error'); return; }
+  if (!cat)     { toast('Please select a job category', 'error'); return; }
+
+  const job = {
+    id: Date.now(), ref, date: date || new Date().toISOString().slice(0,10),
+    client, phone, region, city, address, tech, po, type, status,
+    desc, notes, eta, cat, priority,
+    files: selectedFiles.map(f => ({ name: f.name, size: f.size })),
+    createdAt: new Date().toISOString()
+  };
+
+  jobs.unshift(job);
+  save();
+  toast('Remedial job submitted successfully!', 'success');
+  resetForm();
+  renderDashboard();
+
+  // Switch to jobs list after short delay
+  setTimeout(() => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelector('[data-page="jobs"]').classList.add('active');
+    document.getElementById('page-jobs').classList.add('active');
+    renderJobs();
+  }, 800);
+}
+
+function resetForm() {
+  ['field-ref','field-date','field-client','field-phone','field-city','field-address',
+   'field-tech','field-po','field-desc','field-notes','field-eta'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('field-region').value = '';
+  document.getElementById('field-type').value = '';
+  document.getElementById('field-status').value = 'Pending';
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('selected'));
+  selectedCat = ''; selectedPriority = '';
+  selectedFiles = [];
+  renderFileList();
+  document.getElementById('field-ref').value = genRef();
+}
+
+/* ─── Render jobs table ──────────────────────────────────────────── */
+function renderJobs() {
+  const search   = document.getElementById('filter-search').value.toLowerCase();
+  const region   = document.getElementById('filter-region').value;
+  const cat      = document.getElementById('filter-category').value;
+  const status   = document.getElementById('filter-status').value;
+
+  let filtered = jobs.filter(j => {
+    const txt = (j.ref+j.client+j.address+j.tech+j.desc).toLowerCase();
+    return (!search || txt.includes(search))
+      && (!region || j.region === region)
+      && (!cat    || j.cat === cat)
+      && (!status || j.status === status);
+  });
+
+  document.getElementById('jobs-count').textContent = `${filtered.length} job${filtered.length!==1?'s':''}`;
+
+  const tbody = document.getElementById('jobs-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:2.5rem;color:var(--muted);">No jobs match the current filters.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(j => `
+    <tr>
+      <td><strong>${j.ref}</strong></td>
+      <td>${j.date}</td>
+      <td>${j.cat || '—'}</td>
+      <td>${j.client}</td>
+      <td>${j.region}</td>
+      <td style="font-size:.82rem;">${j.type || '—'}</td>
+      <td><span class="status status-${j.priority==='High'?'urgent':j.priority==='Low'?'complete':'progress'}" style="font-size:.7rem;">${j.priority||'—'}</span></td>
+      <td>${statusBadge(j.status)}</td>
+      <td>${j.tech || '—'}</td>
+      <td style="font-size:.8rem;">${j.files.length ? j.files.length + ' file'+(j.files.length>1?'s':'') : '—'}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="viewJob(${j.id})">View</button>
+        <button class="btn btn-sm" style="background:#fde8e8;color:var(--danger);margin-left:.3rem;" onclick="deleteJob(${j.id})">Del</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function clearFilters() {
+  document.getElementById('filter-search').value = '';
+  document.getElementById('filter-region').value = '';
+  document.getElementById('filter-category').value = '';
+  document.getElementById('filter-status').value = '';
+  renderJobs();
+}
+
+function statusBadge(s) {
+  const map = { 'Pending':'pending', 'In Progress':'progress', 'Completed':'complete', 'Urgent':'urgent' };
+  return `<span class="status status-${map[s]||'pending'}">${s}</span>`;
+}
+
+/* ─── View job detail ────────────────────────────────────────────── */
+function viewJob(id) {
+  const j = jobs.find(x => x.id === id);
+  if (!j) return;
+  const body = document.getElementById('modal-detail-body');
+  body.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.2rem;font-size:.88rem;">
+      ${row('Reference', j.ref)} ${row('Date', j.date)}
+      ${row('Category', j.cat)} ${row('Priority', j.priority)}
+      ${row('Client', j.client)} ${row('Phone', j.phone || '—')}
+      ${row('Region', j.region)} ${row('City', j.city || '—')}
+      ${row('Address', j.address, true)}
+      ${row('Technician', j.tech || '—')} ${row('PO/Work Order', j.po || '—')}
+      ${row('Type', j.type || '—')} ${row('Status', j.status)}
+      ${row('ETA', j.eta || '—')} ${row('Files', j.files.length || 0)}
+    </div>
+    <div style="margin-top:1rem;">
+      <div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Fault Description</div>
+      <p style="font-size:.87rem;background:#f7f9fc;padding:.7rem;border-radius:7px;">${j.desc}</p>
+    </div>
+    ${j.notes ? `<div style="margin-top:.8rem;"><div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Notes / Action Taken</div><p style="font-size:.87rem;background:#f7f9fc;padding:.7rem;border-radius:7px;">${j.notes}</p></div>` : ''}
+    ${j.files.length ? `<div style="margin-top:.8rem;"><div style="font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;">Attached Files</div><div class="file-list">${j.files.map(f=>`<div class="file-chip">${f.name}</div>`).join('')}</div></div>` : ''}
+    <div style="margin-top:1.2rem;display:flex;gap:.6rem;justify-content:flex-end;">
+      <select onchange="updateStatus(${j.id}, this.value)" style="padding:.4rem .7rem;border-radius:6px;border:1.5px solid var(--border);font-size:.85rem;">
+        <option ${j.status==='Pending'?'selected':''}>Pending</option>
+        <option ${j.status==='In Progress'?'selected':''}>In Progress</option>
+        <option ${j.status==='Completed'?'selected':''}>Completed</option>
+        <option ${j.status==='Urgent'?'selected':''}>Urgent</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-detail')">Close</button>
+    </div>
+  `;
+  openModal('modal-detail');
+}
+
+function row(label, val, span) {
+  return `<div ${span?'style="grid-column:1/-1"':''}>
+    <div style="font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">${label}</div>
+    <div style="font-weight:500;">${val}</div>
+  </div>`;
+}
+
+function updateStatus(id, status) {
+  const j = jobs.find(x => x.id === id);
+  if (j) { j.status = status; save(); renderDashboard(); toast('Status updated to: ' + status, 'success'); }
+}
+
+/* ─── Delete job ─────────────────────────────────────────────────── */
+function deleteJob(id) {
+  if (!confirm('Delete this job? This cannot be undone.')) return;
+  jobs = jobs.filter(x => x.id !== id);
+  save();
+  renderJobs();
+  renderDashboard();
+  toast('Job deleted.', 'warn');
+}
+
+/* ─── Dashboard ──────────────────────────────────────────────────── */
+function renderDashboard() {
+  const total    = jobs.length;
+  const pending  = jobs.filter(j => j.status === 'Pending').length;
+  const progress = jobs.filter(j => j.status === 'In Progress').length;
+  const complete = jobs.filter(j => j.status === 'Completed').length;
+  const urgent   = jobs.filter(j => j.status === 'Urgent').length;
+
+  document.getElementById('stat-total').textContent   = total;
+  document.getElementById('stat-pending').textContent  = pending + urgent;
+  document.getElementById('stat-progress').textContent = progress;
+  document.getElementById('stat-complete').textContent = complete;
+
+  const today = new Date().toISOString().slice(0,10);
+  const todayCount = jobs.filter(j => j.date === today || j.createdAt?.startsWith(today)).length;
+  document.getElementById('topbar-count').textContent = todayCount + ' job' + (todayCount!==1?'s':'') + ' today';
+
+  // Activity feed
+  const feed = document.getElementById('activity-feed');
+  if (!jobs.length) {
+    feed.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No jobs yet.</p>';
+  } else {
+    feed.innerHTML = jobs.slice(0, 6).map(j => {
+      const dotColor = j.status === 'Completed' ? 'green' : j.status === 'Urgent' ? 'red' : j.status === 'In Progress' ? 'orange' : '';
+      return `<div class="feed-item">
+        <div class="feed-dot ${dotColor}"></div>
+        <div>
+          <div class="feed-text"><strong>${j.ref}</strong> — ${j.client} (${j.region})</div>
+          <div class="feed-time">${j.cat} · ${j.status} · ${j.date}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Category breakdown
+  const catBreak = document.getElementById('cat-breakdown');
+  const counts = {};
+  jobs.forEach(j => { counts[j.cat] = (counts[j.cat]||0) + 1; });
+  if (!Object.keys(counts).length) {
+    catBreak.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No data yet.</p>';
+  } else {
+    catBreak.innerHTML = Object.entries(counts).map(([cat, n]) => `
+      <div style="margin-bottom:.8rem;">
+        <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.25rem;">
+          <span>${cat || 'Uncategorised'}</span><strong>${n}</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${Math.round(n/total*100)}%;background:${cat==='Carpet'?'#7c4dff':cat==='Curtains'?'#e07b39':'#2d8a5e'}"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+/* ─── Regions ────────────────────────────────────────────────────── */
+function renderRegions() {
+  const counts = {};
+  jobs.forEach(j => { counts[j.region] = (counts[j.region]||0) + 1; });
+  const breakdown = document.getElementById('region-breakdown');
+  if (!Object.keys(counts).length) {
+    breakdown.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No data yet.</p>';
+    return;
+  }
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0][1];
+  breakdown.innerHTML = sorted.map(([region, n]) => `
+    <div style="margin-bottom:.9rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:.25rem;">
+        <span>🇳🇿 ${region}</span>
+        <strong>${n} job${n!==1?'s':''}</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.round(n/max*100)}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ─── Team ───────────────────────────────────────────────────────── */
+function renderTeam() {
+  const tbody = document.getElementById('team-tbody');
+  if (!team.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted);">No team members added yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = team.map((m, i) => {
+    const jobCount = jobs.filter(j => j.tech === m.name).length;
+    return `<tr>
+      <td><strong>${m.name}</strong></td>
+      <td>${m.role}</td>
+      <td>${m.region || 'Any'}</td>
+      <td>${m.email || '—'}</td>
+      <td>${m.phone || '—'}</td>
+      <td>${jobCount}</td>
+      <td><button class="btn btn-sm" style="background:#fde8e8;color:var(--danger);" onclick="removeMember(${i})">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openAddMember() { openModal('modal-member'); }
+
+function addMember() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+  team.push({
+    name,
+    role:   document.getElementById('m-role').value,
+    region: document.getElementById('m-region').value,
+    email:  document.getElementById('m-email').value.trim(),
+    phone:  document.getElementById('m-phone').value.trim(),
+  });
+  save();
+  closeModal('modal-member');
+  renderTeam();
+  toast('Team member added!', 'success');
+  ['m-name','m-email','m-phone'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('m-region').value='';
+}
+
+function removeMember(i) {
+  if (!confirm('Remove this team member?')) return;
+  team.splice(i, 1);
+  save();
+  renderTeam();
+}
+
+/* ─── Modals ─────────────────────────────────────────────────────── */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+/* ─── Toast ──────────────────────────────────────────────────────── */
+function toast(msg, type='') {
+  const tc = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  tc.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* ─── Persist ────────────────────────────────────────────────────── */
+function save() {
+  localStorage.setItem('ccnz_jobs', JSON.stringify(jobs));
+  localStorage.setItem('ccnz_team', JSON.stringify(team));
+}
+
+/* ─── Init ───────────────────────────────────────────────────────── */
+document.getElementById('field-ref').value = genRef();
+document.getElementById('field-date').value = new Date().toISOString().slice(0,10);
+renderDashboard();
+</script>
+</body>
+</html>
